@@ -1,18 +1,12 @@
 {
-  "builds": [
+  "rewrites": [
     {
-      "src": "app.py",
-      "use": "@vercel/python"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/static/(.*)",
-      "dest": "/GB_Cinemas/static/$1"
+      "source": "/static/(.*)",
+      "destination": "/GB_Cinemas/static/$1"
     },
     {
-      "src": "/(.*)",
-      "dest": "/app.py"
+      "source": "/(.*)",
+      "destination": "/app.py"
     }
   ]
 }
