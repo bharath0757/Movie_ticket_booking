@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GB Cinemas | Experience Movies Like Never Before</title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Font Awesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ===================== LOADER ===================== -->
+<div id="loader">
+  <div class="reel">
+    <i class="fa-solid fa-film"></i>
+  </div>
+  <p>GB CINEMAS</p>
+</div>
+
+<!-- ===================== FLASH MESSAGES ===================== -->
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+  <div id="flashOverlay" class="flash-overlay">
+    <div class="flash-box">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <h3>Please fix the following</h3>
+      <ul>
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+      </ul>
+      <button id="closeFlash" class="btn btn-primary">Got it</button>
+    </div>
+  </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ===================== NAVBAR ===================== -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="#home" class="logo">
+      <i class="fa-solid fa-clapperboard"></i>
+      <span>GB <em>Cinemas</em></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#movies">Movies</a></li>
+      <li><a href="#booking">Book Tickets</a></li>
+      <li><a href="#footer">Contact</a></li>
+    </ul>
+    <div class="nav-clock">
+      <i class="fa-regular fa-clock"></i>
+      <span id="liveClock"></span>
+    </div>
+    <div class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></div>
+  </div>
+</nav>
+
+<!-- ===================== HERO SECTION ===================== -->
+<header class="hero" id="home">
+  <div class="hero-overlay"></div>
+  <div class="floating-lights">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="hero-content fade-in">
+    <p class="hero-eyebrow"><i class="fa-solid fa-star"></i> Now Streaming On The Big Screen</p>
+    <h1 class="hero-title">GB <span>CINEMAS</span></h1>
+    <p class="hero-tagline">Experience Movies Like Never Before</p>
+    <p class="hero-date" id="heroDate"></p>
+    <a href="#booking" class="btn btn-book-hero">
+      <span>Book Tickets</span>
+      <i class="fa-solid fa-ticket"></i>
+    </a>
+  </div>
+
+  <a href="#movies" class="scroll-down"><i class="fa-solid fa-chevron-down"></i></a>
+</header>
+
+<!-- ===================== NOW SHOWING ===================== -->
+<section class="section movies-section" id="movies">
+  <div class="section-heading fade-in">
+    <p class="eyebrow">In Theatres</p>
+    <h2>Now Showing</h2>
+  </div>
+
+  <div class="movie-grid">
+    {% for name, info in movies.items() %}
+    <div class="movie-card fade-in" data-movie="{{ name }}">
+      <div class="movie-poster">
+        <img src="{{ url_for('static', filename='images/' ~ info.poster) }}" alt="{{ name }} poster">
+        <div class="movie-rating"><i class="fa-solid fa-star"></i> {{ info.rating }}</div>
+        <div class="movie-overlay">
+          <button type="button" class="btn btn-small select-movie-btn" data-movie="{{ name }}">
+            Select &amp; Book <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+      <div class="movie-info">
+        <h3>{{ name }}</h3>
+        <p class="movie-meta">{{ info.genre }}</p>
+        <p class="movie-meta"><i class="fa-regular fa-clock"></i> {{ info.duration }} &nbsp;•&nbsp; {{ info.language }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ===================== BOOKING SECTION ===================== -->
+<section class="section booking-section" id="booking">
+  <div class="section-heading fade-in">
+    <p class="eyebrow">Reserve Your Show</p>
+    <h2>Book Your Tickets</h2>
+  </div>
+
+  <form class="booking-form glass-card fade-in" id="bookingForm" action="{{ url_for('book') }}" method="POST" novalidate>
+
+    <!-- STEP 1: MOVIE -->
+    <div class="form-block">
+      <h3><span class="step-num">1</span> Choose a Movie</h3>
+      <div class="movie-select-grid" id="movieSelectGrid">
+        {% for name, info in movies.items() %}
+        <label class="movie-radio">
+          <input type="radio" name="movie" value="{{ name }}" required data-price="0">
+          <div class="movie-radio-card">
+            <img src="{{ url_for('static', filename='images/' ~ info.poster) }}" alt="{{ name }}">
+            <span class="mr-name">{{ name }}</span>
+            <span class="mr-meta">{{ info.genre }}</span>
+            <span class="mr-check"><i class="fa-solid fa-circle-check"></i></span>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- STEP 2: SHOW TIME -->
+    <div class="form-block">
+      <h3><span class="step-num">2</span> Select Show Timing</h3>
+      <div class="chip-group" id="showTimeGroup">
+        {% for time in show_times %}
+        <label class="chip">
+          <input type="radio" name="show_time" value="{{ time }}" required>
+          <span><i class="fa-regular fa-clock"></i> {{ time }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- STEP 3: SEAT CATEGORY -->
+    <div class="form-block">
+      <h3><span class="step-num">3</span> Choose Seat Category</h3>
+      <div class="chip-group" id="seatTypeGroup">
+        {% for type, price in seat_prices.items() %}
+        <label class="chip price-chip">
+          <input type="radio" name="seat_type" value="{{ type }}" data-price="{{ price }}" required {% if loop.first %}checked{% endif %}>
+          <span>{{ type }} <em>₹{{ price }}</em></span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- STEP 4: TICKETS -->
+    <div class="form-block">
+      <h3><span class="step-num">4</span> Number of Tickets</h3>
+      <div class="ticket-counter">
+        <button type="button" id="decreaseTickets" class="counter-btn"><i class="fa-solid fa-minus"></i></button>
+        <input type="number" name="tickets" id="ticketCount" min="1" max="10" value="1" readonly>
+        <button type="button" id="increaseTickets" class="counter-btn"><i class="fa-solid fa-plus"></i></button>
+      </div>
+    </div>
+
+    <!-- STEP 5: SEAT MAP -->
+    <div class="form-block">
+      <h3><span class="step-num">5</span> Select Your Seats</h3>
+      <p class="seat-hint">Pick exactly as many seats as tickets chosen above.</p>
+
+      <div class="screen-wrap">
+        <div class="screen"></div>
+        <p class="screen-label">SCREEN THIS WAY</p>
+      </div>
+
+      <div class="seat-map" id="seatMap"><!-- seats injected by JavaScript --></div>
+
+      <div class="seat-legend">
+        <span><i class="fa-solid fa-square seat-legend-available"></i> Available</span>
+        <span><i class="fa-solid fa-square seat-legend-selected"></i> Selected</span>
+        <span><i class="fa-solid fa-square seat-legend-booked"></i> Booked</span>
+      </div>
+
+      <input type="hidden" name="selected_seats" id="selectedSeatsInput">
+    </div>
+
+    <!-- STEP 6: FOOD COMBO -->
+    <div class="form-block">
+      <h3><span class="step-num">6</span> Food Combo <span class="optional-tag">(optional)</span></h3>
+      <div class="chip-group" id="foodComboGroup">
+        {% for combo, price in food_combos.items() %}
+        <label class="chip price-chip">
+          <input type="radio" name="food_combo" value="{{ combo }}" data-price="{{ price }}" {% if loop.first %}checked{% endif %}>
+          <span>{{ combo }} {% if price > 0 %}<em>₹{{ price }}</em>{% endif %}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- LIVE PRICE SUMMARY -->
+    <div class="form-block price-summary" id="priceSummary">
+      <h3><i class="fa-solid fa-receipt"></i> Price Summary</h3>
+      <div class="price-row"><span>Ticket Cost</span><span id="sumTicketCost">₹0</span></div>
+      <div class="price-row"><span>Food Cost</span><span id="sumFoodCost">₹0</span></div>
+      <div class="price-row"><span>GST ({{ gst_rate }}%)</span><span id="sumGst">₹0</span></div>
+      <div class="price-row"><span>Convenience Fee</span><span id="sumConvenience">₹{{ convenience_fee }}</span></div>
+      <div class="price-row total"><span>Grand Total</span><span id="sumTotal">₹0</span></div>
+    </div>
+
+    <div class="form-error" id="formError"></div>
+
+    <button type="submit" class="btn btn-primary btn-book-now">
+      <span>Book Now</span> <i class="fa-solid fa-ticket"></i>
+    </button>
+  </form>
+</section>
+
+<!-- ===================== ABOUT / FEATURES STRIP ===================== -->
+<section class="section features-strip">
+  <div class="feature fade-in">
+    <i class="fa-solid fa-shield-halved"></i>
+    <h4>Secure Booking</h4>
+    <p>Your seats, reserved safely and instantly.</p>
+  </div>
+  <div class="feature fade-in">
+    <i class="fa-solid fa-couch"></i>
+    <h4>Premium Recliners</h4>
+    <p>Sink into ultra-comfortable seating.</p>
+  </div>
+  <div class="feature fade-in">
+    <i class="fa-solid fa-bowl-food"></i>
+    <h4>Fresh Snacks</h4>
+    <p>Popcorn, nachos &amp; combos made fresh.</p>
+  </div>
+  <div class="feature fade-in">
+    <i class="fa-solid fa-bolt"></i>
+    <h4>Instant Confirmation</h4>
+    <p>Get your e-ticket the moment you book.</p>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer id="footer" class="footer">
+  <div class="footer-glow"></div>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <h3><i class="fa-solid fa-clapperboard"></i> GB Cinemas</h3>
+      <p>Experience Movies Like Never Before. Premium screens, premium comfort.</p>
+      <div class="footer-social">
+        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <h4>Quick Links</h4>
+      <a href="#home">Home</a>
+      <a href="#movies">Movies</a>
+      <a href="#booking">Book Tickets</a>
+    </div>
+    <div class="footer-links">
+      <h4>Support</h4>
+      <a href="#">FAQs</a>
+      <a href="#">Refund Policy</a>
+      <a href="#">Contact Us</a>
+    </div>
+    <div class="footer-contact">
+      <h4>Visit Us</h4>
+      <p><i class="fa-solid fa-location-dot"></i> City Mall, Screen 3, Downtown</p>
+      <p><i class="fa-solid fa-phone"></i>Any Indian Number</p>
+      <p><i class="fa-solid fa-envelope"></i> support@gbcinemas.com</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; <span id="footerYear">{{ current_year }}</span> GB Cinemas. Built for a college mini project. All rights reserved.</p>
+  </div>
+</footer>
+
+<button id="scrollTopBtn" title="Back to top"><i class="fa-solid fa-chevron-up"></i></button>
+
+<script>
+  // Data passed from Flask to JavaScript (no database - just server config)
+  const SEAT_PRICES = {{ seat_prices | tojson }};
+  const FOOD_COMBOS = {{ food_combos | tojson }};
+  const GST_RATE = {{ gst_rate }} / 100;
+  const CONVENIENCE_FEE = {{ convenience_fee }};
+</script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
