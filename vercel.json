@@ -1,10 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/static/(.*)",
-      "destination": "/GB_Cinemas/static/$1"
-    },
-    {
       "source": "/(.*)",
       "destination": "/app.py"
     }
